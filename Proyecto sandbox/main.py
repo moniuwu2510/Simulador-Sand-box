@@ -1,5 +1,4 @@
-"""Punto de entrada de la aplicación y menú principal de SandBox."""
-
+# importamos librerias necesarias para el funcionamiento del juego
 import tkinter as tk
 from tkinter import filedialog, messagebox
 from PIL import Image, ImageTk
@@ -12,25 +11,25 @@ import animales
 import Elementos_de_sonido as sonido
 from GUI import Juego
 import os
-import Elementos_de_sonido as sonido
+
+# Carpeta del proyecto: permite abrir las imágenes
+# aunque el programa se ejecute desde otra carpeta.
+RUTA_BASE = os.path.dirname(os.path.abspath(__file__))
 
 def paso_simulacion(matriz): # inicializamos la simulación, elementos e interacciones con prioridad
-    """Ejecuta en el orden establecido las actualizaciones de cada subsistema."""
     elementos.actualizar(matriz)
     interacciones.actualizar(matriz)
     plantas.actualizar(matriz)
     animales.actualizar(matriz)
 
 def reiniciar_estados(): # reinicia estados de todo al iniciar
-    """Restablece los estados internos de los módulos de la simulación."""
     elementos.reiniciar()
     interacciones.reiniciar()
     plantas.reiniciar()
     animales.reiniciar()
-    
+# clase menu que contiene el menu principal del juego y sus botones
 class Menu:
     def __init__(self, root):
-        """Inicializa el objeto y prepara sus datos y recursos."""
         self.root = root
         self.root.title("MichiBox crea tu propia aventura") # cargamos atributos de la clase 
         self.root.geometry("1100x800")
@@ -42,8 +41,7 @@ class Menu:
         sonido.iniciar_musica()
         # iniciamos metodos
     def crear_menu(self):
-        """Construye la ventana principal, sus botones y sus elementos visuales."""
-        imagen = Image.open("fondo_sandbox.png") # importamos imagen de fondo de las mismas dimensiones que la ventana
+        imagen = Image.open(os.path.join(RUTA_BASE, "fondo_sandbox.png")) # importamos imagen de fondo de las mismas dimensiones que la ventana
         imagen = imagen.resize((1100, 800))
         self.fondo = ImageTk.PhotoImage(
             imagen, master=self.root
@@ -60,7 +58,7 @@ class Menu:
             image=self.fondo,
             anchor="nw"
         )
-        imagen = Image.open("logo_sandbox.png")  # importamos logo y slogan
+        imagen = Image.open(os.path.join(RUTA_BASE, "logo_sandbox.png"))  # importamos logo y slogan
         imagen = imagen.resize((550, 300))
 
         self.logo = ImageTk.PhotoImage(
@@ -199,7 +197,6 @@ class Menu:
         )
         # control de ventanas mejorado si ya existe otra no abre devuelve True
     def ventana_abierta(self, nombre):
-        """Comprueba si ya existe una ventana secundaria del tipo indicado."""
         v = self.ventanas.get(nombre)
         if v is not None and v.winfo_exists():
             v.deiconify()
@@ -208,7 +205,6 @@ class Menu:
             return True
         return False
     def jugar(self):
-        """Abre la ventana de juego y conecta sus acciones con el menú principal."""
         if self.juego is not None:
             self.ventana_abierta("juego")
             return
@@ -240,7 +236,6 @@ class Menu:
         )
 # guardamos mundo al cerrar el juego
     def al_cerrar_juego(self, matriz):
-        """Recibe el estado final del mundo cuando se cierra la ventana de juego."""
         self.matriz = matriz
         self.juego = None
 
@@ -256,7 +251,6 @@ class Menu:
         )
 # cargamos mapas
     def cargar(self):
-        """Abre y carga un mapa desde un archivo."""
         ruta = filedialog.askopenfilename(filetypes=[("Mapa", "*.txt"), ("Todos", "*.*")])
         if not ruta:
             return
@@ -270,14 +264,12 @@ class Menu:
         self.jugar()
 # guardamos mapas
     def guardar(self):
-        """Abre el proceso para guardar el mapa actual."""
         ruta = filedialog.asksaveasfilename(defaultextension=".txt", filetypes=[("Mapa", "*.txt")])
         if ruta:
             mapas.guardar_mapa(self.matriz, ruta)
             messagebox.showinfo("Guardado", "Mapa guardado correctamente.")
 # abrimos sonidos
     def abrir_sonido(self):
-        """Muestra los controles relacionados con el audio."""
         if self.ventana_abierta("sonido"):
             return
         v = tk.Toplevel(self.root)
@@ -296,9 +288,7 @@ class Menu:
         tk.Button(v, text="Cerrar", command=v.destroy).pack(pady=10)
 
 # abre las instrucciones
-
     def abrir_instrucciones(self):
-        """Muestra las instrucciones de uso del simulador."""
         if self.ventana_abierta("instrucciones"):
             return
         v = tk.Toplevel(self.root)
@@ -326,10 +316,7 @@ class Menu:
             "iconos"
         )
 
-        # ==============================
-        # ENCABEZADO
-        # ==============================
-
+# creamos encabezado de la ventana de instrucciones
         encabezado = tk.Frame(v, bg=OSCURO)
 
         encabezado.pack(
@@ -362,13 +349,9 @@ class Menu:
             fg=BLANCO
         ).pack(pady=(0, 10))
 
-        # ==============================
-        # FUNCIÓN PARA CREAR SECCIONES
-        # ==============================
-
+# creamos secciones de la ventana de instrucciones
         def crear_seccion(titulo):
 
-            """Ejecuta la tarea de crear seccion dentro del simulador."""
             marco = tk.Frame(v, bg=PANEL)
 
             marco.pack(
@@ -398,10 +381,7 @@ class Menu:
             )
 
             return contenido
-
-        # ==============================
-        # SECCIÓN 1: CÓMO JUGAR
-        # ==============================
+# creamos la seccion de controles y botones de la ventana de instrucciones
 
         controles = crear_seccion("01. Cómo jugar")
 
@@ -458,9 +438,7 @@ class Menu:
         controles.columnconfigure(1, weight=1)
         controles.columnconfigure(2, weight=1)
 
-        # ==============================
-        # SECCIÓN 2: ELEMENTOS
-        # ==============================
+# creamos la seccion de elementos y sus descripciones de la ventana de instrucciones
 
         panel_elementos = crear_seccion(
             "02. Conoce los elementos"
@@ -564,9 +542,7 @@ class Menu:
         for i in range(4):
             panel_elementos.columnconfigure(i, weight=1)
 
-        # ==============================
-        # SECCIÓN 3: MAPAS
-        # ==============================
+# creamos la seccion de administracion de mapas de la ventana de instrucciones
 
         panel_mapas = crear_seccion(
             "03. Administra tus mundos"
