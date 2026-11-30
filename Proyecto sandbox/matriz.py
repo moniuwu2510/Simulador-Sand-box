@@ -1,5 +1,3 @@
-"""Operaciones y validaciones sobre la matriz que representa el mundo del simulador."""
-
 AIRE = 0
 ARENA = 1
 AGUA = 2
@@ -49,19 +47,9 @@ N_MIN = 20
 N_MAX = 100
 N_DEFECTO = 50
 
-# ================= Creación =================
+# creamos la matriz cuadrada de tamaño N x N, llena de aire
 
 def crear_matriz(n):
-    """
-    Crea una matriz cuadrada de tamaño N x N.
-    Parámetros:
-        n: dimensión de la matriz.
-    Retorna:
-        Una matriz llena de casillas de aire.
-    Se valida el tamaño antes de crear la matriz.
-    Si el tamaño no es válido, se genera un error.
-    """
-
     if not validar_n(n):
         raise ValueError(
             f"N debe ser un entero entre {N_MIN} y {N_MAX}."
@@ -79,78 +67,35 @@ def crear_matriz(n):
 
     return matriz
 
-
+# crea una copia independiente de la matriz para que no se modifique la original
 def copiar_matriz(matriz):
-    """
-    Crea una copia independiente de la matriz.
-    Parámetros:
-        matriz: matriz que se desea copiar.
-    Retorna:
-        Una nueva matriz con los mismos valores.
-    Se utiliza para conservar una copia del mundo sin modificar accidentalmente la matriz original.
-    """
-
     return [fila[:] for fila in matriz]
-
-
+# convertimos las casillas del mundo en aire
 def limpiar(matriz):
-    """Convierte todas las casillas del mundo en aire."""
-
     for f in range(len(matriz)):
         for c in range(len(matriz[f])):
             matriz[f][c] = AIRE
 
-
-# ================= Validación =================
-
+# validamos el tamaño de N que debe estar entre 20 y 100
 def validar_n(n):
-    """
-    Comprueba si el tamaño N es válido.
-    Condiciones:
-        - Debe ser un número entero.
-        - Debe ser mayor o igual a 20.
-        - Debe ser menor o igual a 100.
-    Se utiliza type(n) == int para impedir que valores booleanos sean aceptados como dimensiones.
-    """
-
     return type(n) == int and N_MIN <= n <= N_MAX
-
-
+# validamos que la matriz sea cuadrada y contenga solo elementos válidos
 def es_codigo_valido(codigo):
-    """Comprueba que el código corresponda a un elemento definido."""
-
     return type(codigo) == int and codigo in NOMBRES
-
-
+# comprobamos que la matriz no este vacia y sea de elementos validos predefinidos devolviendo valores booleanos y un mensaje de error en caso de que no sea valida
 def validar_matriz(matriz):
-    """
-    Comprueba que la matriz:
-    - No esté vacía.
-    - Tenga dimensiones válidas.
-    - Sea cuadrada.
-    - Contenga únicamente códigos válidos.
-
-    Devuelve (True, "") si es correcta.
-    Devuelve (False, mensaje) si contiene errores.
-    """
-
     if type(matriz) != list or len(matriz) == 0:
         return False, "La matriz está vacía o no es válida."
-
     n = len(matriz)
-
     if not validar_n(n):
         return False, (
             f"N = {n} no está entre {N_MIN} y {N_MAX}."
         )
-
     for i in range(n):
-
         if type(matriz[i]) != list or len(matriz[i]) != n:
             return False, (
                 f"La fila {i + 1} no tiene {n} valores."
             )
-
         for valor in matriz[i]:
 
             if not es_codigo_valido(valor):
@@ -158,139 +103,87 @@ def validar_matriz(matriz):
                     f"Código inválido '{valor}' "
                     f"en la fila {i + 1}."
                 )
-
     return True, ""
-
-
+# comprobamos que una coordenada pertenezca al mundo, devolviendo True o False
 def en_limites(matriz, fila, col):
-    """Comprueba si una coordenada pertenece al mundo."""
-
     if type(fila) != int or type(col) != int:
         return False
-
     n = len(matriz)
-
     return 0 <= fila < n and 0 <= col < n
 
 
-# ================= Acceso seguro =================
+# acceso seguro del contenido de una casilla, devolviendo PIEDRA si la coordenada esta fuera de los limites del mundo
 
 def obtener(matriz, fila, col):
-    """
-    Obtiene el contenido de una casilla.
-
-    Si está fuera de la matriz devuelve PIEDRA,
-    simulando una pared en los bordes.
-    """
-
     if en_limites(matriz, fila, col):
         return matriz[fila][col]
-
     return PIEDRA
-
-
+# cambiamos el contenido de una casilla si la coordenada esta dentro de los limites del mundo
 def poner(matriz, fila, col, codigo):
-    """Coloca un elemento si la posición existe."""
-
     if not es_codigo_valido(codigo):
         raise ValueError(f"Código de elemento inválido: {codigo}")
-
     if en_limites(matriz, fila, col):
         matriz[fila][col] = codigo
-
-
+    # Si la coordenada está fuera de los límites, no hacemos nada.
 def intercambiar(matriz, f1, c1, f2, c2):
-    """Intercambia el contenido de dos casillas válidas."""
-
     if not en_limites(matriz, f1, c1):
         return False
-
     if not en_limites(matriz, f2, c2):
         return False
-
     matriz[f1][c1], matriz[f2][c2] = (
         matriz[f2][c2],
         matriz[f1][c1]
     )
-
     return True
 
 
-# ================= Vecinos =================
-
+# casillas vecinas de una coordenada, devolviendo una lista de tuplas con las coordenadas de las casillas vecinas que esten dentro de los limites del mundo
 def vecinos(matriz, fila, col):
-    """Devuelve las coordenadas de las cuatro casillas vecinas."""
-
     resultado = []
-
     direcciones = [
         (-1, 0),
         (1, 0),
         (0, -1),
         (0, 1)
     ]
-
     for df, dc in direcciones:
-
         f = fila + df
         c = col + dc
-
         if en_limites(matriz, f, c):
             resultado.append((f, c))
-
     return resultado
 
-
+# comprobamos que la casilla vecina tenga codigo
 def tiene_vecino(matriz, fila, col, codigo):
-    """Comprueba si existe un vecino con determinado código."""
-
     for f, c in vecinos(matriz, fila, col):
-
         if matriz[f][c] == codigo:
             return True
-
     return False
-
-
-# ================= Herramientas de edición =================
-
-def pintar_pincel(matriz, fila, col, codigo, tam_pincel):
-    """
-    Pinta un área cuadrada de tam_pincel x tam_pincel.
-
-    Las posiciones que quedan fuera del mundo se ignoran.
-    """
-
+# herramientas de edición
+def pintar_pincel(matriz, fila, col, codigo, tam_pincel, protegidas=None):
     if not es_codigo_valido(codigo):
         raise ValueError("El código del elemento no es válido.")
-
     if type(tam_pincel) != int or tam_pincel < 1:
         raise ValueError("El tamaño del pincel debe ser positivo.")
-
     if type(fila) != int or type(col) != int:
         raise ValueError("Las coordenadas deben ser enteros.")
-
+    if protegidas is None:
+        protegidas = set()
     mitad = tam_pincel // 2
-
     for f in range(
         fila - mitad,
         fila - mitad + tam_pincel
     ):
-
         for c in range(
             col - mitad,
             col - mitad + tam_pincel
         ):
+            if (f, c) not in protegidas:
+                poner(matriz, f, c, codigo)
 
-            poner(matriz, f, c, codigo)
-
-
-def pintar_rectangulo(matriz, f1, c1, f2, c2, codigo):
-    """
-    Llena un área rectangular entre dos coordenadas.
-
-    Permite seleccionar las esquinas en cualquier orden.
-    """
+def pintar_rectangulo(matriz, f1, c1, f2, c2, codigo, protegidas=None):
+    if protegidas is None:
+        protegidas = set()
 
     if not es_codigo_valido(codigo):
         raise ValueError("El código del elemento no es válido.")
@@ -308,4 +201,5 @@ def pintar_rectangulo(matriz, f1, c1, f2, c2, codigo):
 
         for c in range(col_inicio, col_final + 1):
 
-            poner(matriz, f, c, codigo)
+            if (f, c) not in protegidas:
+                poner(matriz, f, c, codigo)
